@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meetup Design Random Tables</title>
+  <style>
+    :root {
+      --bg-deep: #1a0937;
+      --bg-deeper: #120525;
+      --panel-strong: rgba(18, 5, 37, 0.92);
+      --panel-soft: rgba(146, 92, 255, 0.14);
+      --accent: #925cff;
+      --accent-strong: #7a4fe6;
+      --text: #ffffff;
+      --text-soft: rgba(255, 255, 255, 0.76);
+      --border: rgba(146, 92, 255, 0.38);
+      --shadow: 0 24px 60px rgba(8, 4, 20, 0.45);
+      --radius-lg: 28px;
+      --radius-sm: 12px;
+      --font-ui: "Trebuchet MS", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background:
+        radial-gradient(circle at top left, rgba(146, 92, 255, 0.24), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(122, 79, 230, 0.20), transparent 26%),
+        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-deeper) 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--accent);
+      border-radius: 999px;
+      transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--accent-strong);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .shell {
+      min-height: 100vh;
+      position: relative;
+      padding: 24px 24px 40px;
+    }
+
+    .display-topbar {
+      display: grid;
+      grid-template-columns: minmax(72px, 100px) 1fr minmax(72px, 100px) minmax(72px, 148px);
+      align-items: center;
+      gap: 16px;
+      margin: 0 auto 28px;
+      max-width: 1680px;
+    }
+
+    .nav-button,
+    .icon-button {
+      min-height: 72px;
+      min-width: 72px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-button {
+      font-size: 2rem;
+      background: rgba(146, 92, 255, 0.18);
+      border: 1px solid var(--border);
+    }
+
+    .nav-button:hover {
+      background: rgba(146, 92, 255, 0.28);
+    }
+
+    .icon-button {
+      justify-self: end;
+      font-size: 1.55rem;
+      width: 88px;
+      background: rgba(26, 9, 55, 0.84);
+      border: 1px solid var(--border);
+    }
+
+    .round-hero {
+      text-align: center;
+      padding: 16px 12px;
+    }
+
+    .round-kicker {
+      display: block;
+      color: var(--text-soft);
+      font-size: clamp(0.95rem, 1.5vw, 1.25rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .round-title {
+      font-size: clamp(2.25rem, 6vw, 5.6rem);
+      line-height: 0.96;
+      font-weight: 700;
+      text-shadow: 0 0 26px rgba(146, 92, 255, 0.28);
+    }
+
+    .round-subtitle {
+      color: var(--text-soft);
+      font-size: clamp(1rem, 1.7vw, 1.35rem);
+      margin-top: 12px;
+    }
+
+    .tables-grid {
+      max-width: 1680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .table-card {
+      background: linear-gradient(180deg, rgba(26, 9, 55, 0.92), rgba(26, 9, 55, 0.70));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px 20px;
+      box-shadow: var(--shadow);
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      backdrop-filter: blur(14px);
+    }
+
+    .table-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .table-card-title {
+      font-size: clamp(1.45rem, 2vw, 2rem);
+      line-height: 1.04;
+      color: var(--text);
+    }
+
+    .table-card-count {
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(146, 92, 255, 0.26);
+      border-radius: 999px;
+      padding: 8px 12px;
+      min-width: 56px;
+      text-align: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .participant-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .participant-chip {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(146, 92, 255, 0.14);
+      border: 1px solid rgba(146, 92, 255, 0.24);
+      font-size: clamp(1rem, 1.3vw, 1.2rem);
+      line-height: 1.15;
+    }
+
+    .empty-state {
+      max-width: 980px;
+      margin: 12vh auto 0;
+      text-align: center;
+      background: rgba(26, 9, 55, 0.70);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: 40px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .empty-state h2 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      margin-bottom: 16px;
+    }
+
+    .empty-state p {
+      color: var(--text-soft);
+      font-size: clamp(1rem, 1.5vw, 1.2rem);
+      line-height: 1.5;
+    }
+
+    .display-footer {
+      max-width: 1680px;
+      margin: 18px auto 0;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 0.98rem;
+    }
+
+    .operator-panel {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      bottom: 16px;
+      width: min(520px, calc(100vw - 32px));
+      background: linear-gradient(180deg, var(--panel-strong), rgba(26, 9, 55, 0.97));
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+      transform: translateX(calc(100% + 24px));
+      transition: transform 0.22s ease;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+    }
+
+    .operator-panel.open {
+      transform: translateX(0);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 24px 24px 18px;
+      border-bottom: 1px solid rgba(146, 92, 255, 0.18);
+    }
+
+    .panel-header h2 {
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+    }
+
+    .panel-header p {
+      color: var(--text-soft);
+      line-height: 1.35;
+      font-size: 0.98rem;
+    }
+
+    .panel-close {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(146, 92, 255, 0.16);
+    }
+
+    .panel-scroll {
+      overflow: auto;
+      padding: 22px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-block {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(146, 92, 255, 0.16);
+      border-radius: 24px;
+      padding: 18px;
+    }
+
+    .panel-block h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .panel-block p,
+    .panel-help {
+      color: var(--text-soft);
+      line-height: 1.45;
+      font-size: 0.94rem;
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      color: var(--text-soft);
+    }
+
+    .field textarea,
+    .field input,
+    .field select {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(146, 92, 255, 0.24);
+      background: rgba(8, 4, 20, 0.38);
+      color: var(--text);
+      padding: 14px 14px;
+    }
+
+    .field textarea {
+      min-height: 128px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .button-secondary {
+      background: rgba(146, 92, 255, 0.18);
+      border: 1px solid rgba(146, 92, 255, 0.28);
+    }
+
+    .button-danger {
+      background: rgba(255, 127, 157, 0.20);
+      border: 1px solid rgba(255, 127, 157, 0.36);
+      color: var(--text);
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--panel-soft);
+      border: 1px solid rgba(146, 92, 255, 0.22);
+      border-radius: 18px;
+      padding: 14px 12px;
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+
+    .stat-card span {
+      color: var(--text-soft);
+      font-size: 0.82rem;
+      line-height: 1.2;
+    }
+
+    .status-banner {
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: rgba(146, 92, 255, 0.10);
+      border: 1px solid rgba(146, 92, 255, 0.22);
+      line-height: 1.4;
+      color: var(--text-soft);
+      font-size: 0.94rem;
+    }
+
+    .status-banner.error {
+      background: rgba(255, 127, 157, 0.14);
+      border-color: rgba(255, 127, 157, 0.3);
+      color: #ffd6e0;
+    }
+
+    .round-editor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    details.round-editor {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(146, 92, 255, 0.15);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    details.round-editor summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    details.round-editor summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .editor-round-body {
+      padding: 0 16px 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .editor-table-card {
+      border-radius: 18px;
+      border: 1px solid rgba(146, 92, 255, 0.14);
+      background: rgba(8, 4, 20, 0.32);
+      padding: 14px;
+    }
+
+    .editor-table-card h5 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+
+    .editor-table-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 144px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .editor-table-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .editor-table-row span {
+      line-height: 1.3;
+    }
+
+    .editor-table-empty {
+      color: var(--text-soft);
+      font-style: italic;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 4, 20, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 30;
+    }
+
+    .overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .utility-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .text-link {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: var(--accent);
+      border-radius: 0;
+    }
+
+    .text-link:hover {
+      background: transparent;
+      transform: none;
+      opacity: 0.9;
+    }
+
+    @media (max-width: 1100px) {
+      .display-topbar {
+        grid-template-columns: 72px 1fr 72px 88px;
+      }
+
+      .tables-grid {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        padding: 16px 16px 28px;
+      }
+
+      .display-topbar {
+        grid-template-columns: 60px 1fr 60px 72px;
+        gap: 10px;
+      }
+
+      .nav-button,
+      .icon-button {
+        min-height: 60px;
+        min-width: 60px;
+      }
+
+      .overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .editor-table-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="display-topbar">
+      <button id="prev-round" class="nav-button" type="button" aria-label="Round précédent (Previous round)">&#8592;</button>
+
+      <header class="round-hero" aria-live="polite">
+        <span class="round-kicker">Round courant (Current round)</span>
+        <h1 id="round-title" class="round-title">Round 1</h1>
+        <p id="round-subtitle" class="round-subtitle">Configure the plan to begin.</p>
+      </header>
+
+      <button id="next-round" class="nav-button" type="button" aria-label="Round suivant (Next round)">&#8594;</button>
+
+      <button id="open-panel" class="icon-button" type="button" aria-label="Configuration (Settings)">&#9881;</button>
+    </div>
+
+    <main>
+      <section id="empty-state" class="empty-state">
+        <h2>Prêt à générer (Ready to generate)</h2>
+        <p>
+          Ouvre la roue de configuration (Open the settings gear), ajoute les participants, les titres de tables et le nombre de rounds,
+          puis génère le plan pour l’affichage TV.
+        </p>
+      </section>
+
+      <section id="tables-grid" class="tables-grid" hidden></section>
+    </main>
+
+    <footer id="display-footer" class="display-footer" hidden></footer>
+  </div>
+
+  <div id="overlay" class="overlay"></div>
+
+  <aside id="operator-panel" class="operator-panel" aria-hidden="true">
+    <div class="panel-header">
+      <div>
+        <h2>Configuration (Settings)</h2>
+        <p>Prépare, génère et ajuste le plan sans changer la logique d’affichage TV principale.</p>
+      </div>
+      <button id="close-panel" class="panel-close" type="button" aria-label="Fermer (Close)">&#10005;</button>
+    </div>
+
+    <div class="panel-scroll">
+      <section class="panel-block">
+        <div class="utility-row">
+          <h3>Vue d’ensemble (Overview)</h3>
+          <button id="fullscreen-button" class="button-secondary" type="button">Plein écran (Fullscreen)</button>
+        </div>
+        <div id="overview-grid" class="overview-grid"></div>
+      </section>
+
+      <section class="panel-block">
+        <h3>Paramètres (Inputs)</h3>
+        <div class="field-grid">
+          <div class="field">
+            <label for="participants-input">Participants, un par ligne (Participants, one per line)</label>
+            <textarea id="participants-input" spellcheck="false" placeholder="Alice&#10;Bob&#10;Charlie"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="tables-input">Titres de tables, un par ligne (Table titles, one per line)</label>
+            <textarea id="tables-input" spellcheck="false" placeholder="Atelier A&#10;Atelier B&#10;Atelier C"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="round-count-input">Nombre de rounds prévu (Planned number of rounds)</label>
+            <input id="round-count-input" type="number" min="1" step="1" value="3">
+          </div>
+        </div>
+
+        <p class="panel-help" style="margin-top: 12px;">
+          Le nombre de tables est déduit de la liste des titres. Les rounds générés essaient de créer le plus de nouvelles rencontres possible.
+        </p>
+
+        <div class="button-row">
+          <button id="generate-button" type="button">Générer le plan (Generate plan)</button>
+          <button id="save-button" class="button-secondary" type="button">Sauver les changements (Save changes)</button>
+          <button id="reset-demo-button" class="button-secondary" type="button">Reset démo (Reset demo)</button>
+          <button id="clear-button" class="button-danger" type="button">Effacer les données (Clear data)</button>
+        </div>
+      </section>
+
+      <section class="panel-block">
+        <h3>État (Status)</h3>
+        <div id="status-banner" class="status-banner">
+          Aucun plan généré pour le moment. (No plan generated yet.)
+        </div>
+      </section>
+
+      <section class="panel-block">
+        <div class="utility-row">
+          <h3>Rounds générés (Generated rounds)</h3>
+          <button id="jump-current" class="text-link" type="button">Aller au round courant (Go to current round)</button>
+        </div>
+        <div id="round-editor-list" class="round-editor-list"></div>
+      </section>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "meetup-design-random-tables-state-v1";
+      const DEMO_PARTICIPANTS = ["Alice", "Bruno", "Chloe", "David", "Emma", "Farah", "Gabin"];
+      const DEMO_TABLE_TITLES = ["Atelier A", "Atelier B", "Atelier C"];
+      const DEMO_ROUND_COUNT = 3;
+      const state = loadState();
+
+      const elements = {
+        prevRound: document.getElementById("prev-round"),
+        nextRound: document.getElementById("next-round"),
+        openPanel: document.getElementById("open-panel"),
+        closePanel: document.getElementById("close-panel"),
+        overlay: document.getElementById("overlay"),
+        operatorPanel: document.getElementById("operator-panel"),
+        roundTitle: document.getElementById("round-title"),
+        roundSubtitle: document.getElementById("round-subtitle"),
+        tablesGrid: document.getElementById("tables-grid"),
+        emptyState: document.getElementById("empty-state"),
+        displayFooter: document.getElementById("display-footer"),
+        overviewGrid: document.getElementById("overview-grid"),
+        participantsInput: document.getElementById("participants-input"),
+        tablesInput: document.getElementById("tables-input"),
+        roundCountInput: document.getElementById("round-count-input"),
+        generateButton: document.getElementById("generate-button"),
+        saveButton: document.getElementById("save-button"),
+        resetDemoButton: document.getElementById("reset-demo-button"),
+        clearButton: document.getElementById("clear-button"),
+        statusBanner: document.getElementById("status-banner"),
+        roundEditorList: document.getElementById("round-editor-list"),
+        jumpCurrent: document.getElementById("jump-current"),
+        fullscreenButton: document.getElementById("fullscreen-button")
+      };
+
+      normalizeState();
+      hydrateInputsFromState();
+      renderAll();
+      bindEvents();
+
+      function bindEvents() {
+        elements.openPanel.addEventListener("click", () => togglePanel(true));
+        elements.closePanel.addEventListener("click", () => togglePanel(false));
+        elements.overlay.addEventListener("click", () => togglePanel(false));
+
+        elements.prevRound.addEventListener("click", () => moveRound(-1));
+        elements.nextRound.addEventListener("click", () => moveRound(1));
+        elements.roundTitle.addEventListener("dblclick", () => togglePanel(true));
+
+        elements.generateButton.addEventListener("click", handleGenerate);
+        elements.saveButton.addEventListener("click", handleSave);
+        elements.resetDemoButton.addEventListener("click", handleResetDemo);
+        elements.clearButton.addEventListener("click", handleClear);
+        elements.jumpCurrent.addEventListener("click", scrollEditorToCurrentRound);
+        elements.fullscreenButton.addEventListener("click", toggleFullscreen);
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && state.ui.panelOpen) {
+            togglePanel(false);
+            return;
+          }
+
+          if (event.key === "ArrowLeft") {
+            moveRound(-1);
+          } else if (event.key === "ArrowRight") {
+            moveRound(1);
+          }
+        });
+      }
+
+      function handleGenerate() {
+        const parsed = parseInputs();
+        if (!parsed.ok) {
+          setStatus(parsed.message, true);
+          renderStatus();
+          return;
+        }
+
+        if (state.roundAssignments.length > 0) {
+          const confirmed = window.confirm(
+            "Régénérer va remplacer le plan actuel. Continuer ? (Regenerating will replace the current plan. Continue?)"
+          );
+          if (!confirmed) {
+            return;
+          }
+        }
+
+        applyGeneratedState(parsed.participants, parsed.tableTitles, parsed.plannedRoundCount);
+        setStatus("Plan généré. Vérifie et ajuste si besoin. (Plan generated. Review and adjust if needed.)", false);
+        renderAll();
+      }
+
+      function handleSave() {
+        const parsed = parseInputs();
+        if (!parsed.ok) {
+          setStatus(parsed.message, true);
+          renderStatus();
+          return;
+        }
+
+        if (!roundAssignmentsMatchTables(state.roundAssignments, parsed.tableTitles)) {
+          setStatus(
+            "Les titres de tables ne correspondent plus au plan généré. Régénère d’abord le plan. (Table titles no longer match the generated plan. Regenerate first.)",
+            true
+          );
+          renderStatus();
+          return;
+        }
+
+        state.participantNames = parsed.participants;
+        state.tableTitles = parsed.tableTitles;
+        state.plannedRoundCount = parsed.plannedRoundCount;
+        state.lastUpdatedAt = new Date().toISOString();
+        setStatus("Changements sauvegardés localement. (Changes saved locally.)", false);
+        persistState();
+        renderAll();
+      }
+
+      function handleResetDemo() {
+        const confirmed = window.confirm(
+          "Le reset démo va restaurer les données de base et remplacer le plan actuel. Continuer ? (Reset demo will restore the base data and replace the current plan. Continue?)"
+        );
+        if (!confirmed) {
+          return;
+        }
+
+        const demoState = buildDemoState("Démo restaurée. (Demo restored.)");
+        applyStateSnapshot(demoState);
+        persistState();
+        hydrateInputsFromState();
+        renderAll();
+      }
+
+      function handleClear() {
+        const hasData = state.participantNames.length || state.tableTitles.length || state.roundAssignments.length;
+        if (!hasData) {
+          setStatus("Aucune donnée à effacer. (No data to clear.)", false);
+          renderStatus();
+          return;
+        }
+
+        const confirmed = window.confirm(
+          "Effacer supprimera la configuration et le plan sauvegardé. Continuer ? (Clearing will remove the saved setup and plan. Continue?)"
+        );
+        if (!confirmed) {
+          return;
+        }
+
+        resetState();
+        window.localStorage.removeItem(STORAGE_KEY);
+        hydrateInputsFromState();
+        renderAll();
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      }
+
+      function moveRound(delta) {
+        if (!state.roundAssignments.length) {
+          return;
+        }
+
+        const maxIndex = state.roundAssignments.length - 1;
+        state.currentRoundIndex = Math.max(0, Math.min(maxIndex, state.currentRoundIndex + delta));
+        persistState();
+        renderDisplay();
+        renderRoundEditors();
+        renderOverview();
+      }
+
+      function togglePanel(open) {
+        state.ui.panelOpen = open;
+        elements.operatorPanel.classList.toggle("open", open);
+        elements.overlay.classList.toggle("visible", open);
+        elements.operatorPanel.setAttribute("aria-hidden", open ? "false" : "true");
+      }
+
+      function parseInputs() {
+        const participants = parseLineList(elements.participantsInput.value);
+        const tableTitles = parseLineList(elements.tablesInput.value);
+        const plannedRoundCount = Number.parseInt(elements.roundCountInput.value, 10);
+
+        if (!participants.length) {
+          return { ok: false, message: "Ajoute au moins un participant. (Add at least one participant.)" };
+        }
+
+        if (!tableTitles.length) {
+          return { ok: false, message: "Ajoute au moins un titre de table. (Add at least one table title.)" };
+        }
+
+        if (!Number.isInteger(plannedRoundCount) || plannedRoundCount < 1) {
+          return { ok: false, message: "Le nombre de rounds doit être supérieur ou égal à 1. (Round count must be 1 or more.)" };
+        }
+
+        const duplicateParticipant = findDuplicate(participants);
+        if (duplicateParticipant) {
+          return {
+            ok: false,
+            message: "Chaque participant doit être unique : " + duplicateParticipant + ". (Each participant name must be unique.)"
+          };
+        }
+
+        const duplicateTable = findDuplicate(tableTitles);
+        if (duplicateTable) {
+          return {
+            ok: false,
+            message: "Chaque titre de table doit être unique : " + duplicateTable + ". (Each table title must be unique.)"
+          };
+        }
+
+        return {
+          ok: true,
+          participants,
+          tableTitles,
+          plannedRoundCount
+        };
+      }
+
+      function applyGeneratedState(participants, tableTitles, plannedRoundCount) {
+        state.participantNames = participants.slice();
+        state.tableTitles = tableTitles.slice();
+        state.plannedRoundCount = plannedRoundCount;
+        state.roundAssignments = generatePlan(participants, tableTitles, plannedRoundCount);
+        state.currentRoundIndex = 0;
+        state.lastUpdatedAt = new Date().toISOString();
+        hydrateInputsFromState();
+        persistState();
+      }
+
+      function generatePlan(participants, tableTitles, plannedRoundCount) {
+        const history = createHistory(participants, tableTitles);
+        const rounds = [];
+
+        for (let roundIndex = 0; roundIndex < plannedRoundCount; roundIndex += 1) {
+          const capacities = buildCapacities(participants.length, tableTitles.length);
+          const assignment = buildBestRound(participants, tableTitles, capacities, history, roundIndex);
+          rounds.push({
+            roundNumber: roundIndex + 1,
+            tables: assignment.tables.map((table, tableIndex) => ({
+              title: tableTitles[tableIndex],
+              participants: table.participants.slice()
+            }))
+          });
+          applyRoundToHistory(assignment, history);
+        }
+
+        return rounds;
+      }
+
+      function buildBestRound(participants, tableTitles, capacities, history, roundIndex) {
+        const attemptCount = Math.max(32, participants.length * 6);
+        let bestRound = null;
+        let bestScore = Number.POSITIVE_INFINITY;
+
+        for (let attempt = 0; attempt < attemptCount; attempt += 1) {
+          const workingHistory = cloneHistory(history);
+          const tables = tableTitles.map((title, index) => ({
+            title,
+            participants: [],
+            capacity: capacities[index]
+          }));
+          const order = shuffleArray(participants.slice());
+          let totalScore = 0;
+          let failed = false;
+
+          for (const participant of order) {
+            const candidate = chooseBestTable(participant, tables, workingHistory, roundIndex);
+            if (!candidate) {
+              failed = true;
+              break;
+            }
+
+            candidate.table.participants.push(participant);
+            totalScore += candidate.score;
+            stagePlacement(workingHistory, participant, candidate.table.title, candidate.table.participants);
+          }
+
+          if (failed) {
+            continue;
+          }
+
+          totalScore += scoreRoundBalance(tables);
+          if (totalScore < bestScore) {
+            bestScore = totalScore;
+            bestRound = { tables };
+          }
+        }
+
+        if (bestRound) {
+          return bestRound;
+        }
+
+        return buildFallbackRound(participants, tableTitles, capacities);
+      }
+
+      function chooseBestTable(participant, tables, history, roundIndex) {
+        const evaluations = [];
+
+        for (const table of tables) {
+          if (table.participants.length >= table.capacity) {
+            continue;
+          }
+
+          const visitedCount = history.visitedTables[participant].get(table.title) || 0;
+          const missingTables = history.tableTitles.filter((title) => !(history.visitedTables[participant].get(title) > 0));
+          const wouldUseNewTable = visitedCount === 0;
+          const pairPenalty = table.participants.reduce((sum, mate) => {
+            const seenCount = history.seenParticipants[participant].get(mate) || 0;
+            return sum + seenCount * 70;
+          }, 0);
+          const revisitPenalty = visitedCount * 900;
+          const capacityPenalty = table.participants.length * 10;
+          const missingTablePenalty = missingTables.length > 0 && !wouldUseNewTable ? 450 : 0;
+          const lateRoundBonus = roundIndex > 0 && wouldUseNewTable ? -180 : -60;
+          const randomTieBreaker = Math.random() * 8;
+
+          const score =
+            pairPenalty +
+            revisitPenalty +
+            capacityPenalty +
+            missingTablePenalty +
+            lateRoundBonus +
+            randomTieBreaker;
+
+          evaluations.push({ table, score });
+        }
+
+        evaluations.sort((left, right) => left.score - right.score);
+        return evaluations[0] || null;
+      }
+
+      function stagePlacement(history, participant, tableTitle, stagedParticipants) {
+        const tableMap = history.visitedTables[participant];
+        tableMap.set(tableTitle, (tableMap.get(tableTitle) || 0) + 0.01);
+
+        for (const mate of stagedParticipants) {
+          if (mate === participant) {
+            continue;
+          }
+
+          const leftMap = history.seenParticipants[participant];
+          const rightMap = history.seenParticipants[mate];
+          leftMap.set(mate, (leftMap.get(mate) || 0) + 0.01);
+          rightMap.set(participant, (rightMap.get(participant) || 0) + 0.01);
+        }
+      }
+
+      function applyRoundToHistory(round, history) {
+        for (const table of round.tables) {
+          for (const participant of table.participants) {
+            const tableMap = history.visitedTables[participant];
+            tableMap.set(table.title, Math.floor(tableMap.get(table.title) || 0) + 1);
+          }
+
+          for (let index = 0; index < table.participants.length; index += 1) {
+            for (let offset = index + 1; offset < table.participants.length; offset += 1) {
+              const left = table.participants[index];
+              const right = table.participants[offset];
+              const leftMap = history.seenParticipants[left];
+              const rightMap = history.seenParticipants[right];
+              leftMap.set(right, Math.floor(leftMap.get(right) || 0) + 1);
+              rightMap.set(left, Math.floor(rightMap.get(left) || 0) + 1);
+            }
+          }
+        }
+      }
+
+      function buildFallbackRound(participants, tableTitles, capacities) {
+        const shuffled = shuffleArray(participants.slice());
+        let cursor = 0;
+        return {
+          tables: tableTitles.map((title, index) => {
+            const size = capacities[index];
+            const entries = shuffled.slice(cursor, cursor + size);
+            cursor += size;
+            return { title, participants: entries };
+          })
+        };
+      }
+
+      function buildCapacities(participantCount, tableCount) {
+        const baseSize = Math.floor(participantCount / tableCount);
+        const remainder = participantCount % tableCount;
+        const capacities = [];
+
+        for (let index = 0; index < tableCount; index += 1) {
+          capacities.push(baseSize + (index < remainder ? 1 : 0));
+        }
+
+        return capacities;
+      }
+
+      function scoreRoundBalance(tables) {
+        const counts = tables.map((table) => table.participants.length);
+        return (Math.max(...counts) - Math.min(...counts)) * 50;
+      }
+
+      function createHistory(participants, tableTitles) {
+        const visitedTables = {};
+        const seenParticipants = {};
+
+        for (const participant of participants) {
+          visitedTables[participant] = new Map();
+          seenParticipants[participant] = new Map();
+        }
+
+        return {
+          tableTitles: tableTitles.slice(),
+          visitedTables,
+          seenParticipants
+        };
+      }
+
+      function cloneHistory(history) {
+        const visitedTables = {};
+        const seenParticipants = {};
+
+        for (const key of Object.keys(history.visitedTables)) {
+          visitedTables[key] = new Map(history.visitedTables[key]);
+        }
+
+        for (const key of Object.keys(history.seenParticipants)) {
+          seenParticipants[key] = new Map(history.seenParticipants[key]);
+        }
+
+        return {
+          tableTitles: history.tableTitles.slice(),
+          visitedTables,
+          seenParticipants
+        };
+      }
+
+      function renderAll() {
+        normalizeState();
+        renderOverview();
+        renderDisplay();
+        renderStatus();
+        renderRoundEditors();
+      }
+
+      function renderOverview() {
+        const participantCount = state.participantNames.length;
+        const tableCount = state.tableTitles.length;
+        const roundCount = state.roundAssignments.length;
+        const currentRound = roundCount ? state.currentRoundIndex + 1 : 0;
+        const lastUpdated = state.lastUpdatedAt ? formatTimestamp(state.lastUpdatedAt) : "-";
+
+        const stats = [
+          { value: participantCount, label: "Participants" },
+          { value: tableCount, label: "Tables" },
+          { value: roundCount || state.plannedRoundCount || 0, label: "Rounds" },
+          { value: currentRound, label: "Round actif (Active)" }
+        ];
+
+        elements.overviewGrid.innerHTML = stats.map((stat) => {
+          return '<div class="stat-card"><strong>' + escapeHtml(String(stat.value)) + '</strong><span>' + escapeHtml(stat.label) + '</span></div>';
+        }).join("") + '<div class="stat-card" style="grid-column: 1 / -1;"><strong>' + escapeHtml(lastUpdated) + '</strong><span>Dernière mise à jour (Last update)</span></div>';
+      }
+
+      function renderDisplay() {
+        const round = state.roundAssignments[state.currentRoundIndex];
+        const hasPlan = Boolean(round);
+        elements.emptyState.hidden = hasPlan;
+        elements.tablesGrid.hidden = !hasPlan;
+        elements.displayFooter.hidden = !hasPlan;
+        elements.prevRound.disabled = !hasPlan || state.currentRoundIndex === 0;
+        elements.nextRound.disabled = !hasPlan || state.currentRoundIndex >= state.roundAssignments.length - 1;
+
+        if (!hasPlan) {
+          elements.roundTitle.textContent = "Round 1";
+          elements.roundSubtitle.textContent = "Configure the plan to begin.";
+          elements.tablesGrid.innerHTML = "";
+          elements.displayFooter.textContent = "";
+          return;
+        }
+
+        elements.roundTitle.textContent = "Round " + round.roundNumber;
+        elements.roundSubtitle.textContent =
+          "Round " + round.roundNumber +
+          " sur " + state.roundAssignments.length +
+          " (Round " + round.roundNumber +
+          " of " + state.roundAssignments.length + ")";
+
+        elements.tablesGrid.innerHTML = round.tables.map((table) => {
+          const participants = table.participants.length
+            ? table.participants.map((participant) => '<li class="participant-chip">' + escapeHtml(participant) + '</li>').join("")
+            : '<li class="participant-chip">Vide (Empty)</li>';
+
+          return [
+            '<article class="table-card">',
+            '  <div class="table-card-header">',
+            '    <h2 class="table-card-title">' + escapeHtml(table.title) + '</h2>',
+            '    <div class="table-card-count">' + escapeHtml(String(table.participants.length)) + '</div>',
+            '  </div>',
+            '  <ul class="participant-list">' + participants + '</ul>',
+            '</article>'
+          ].join("");
+        }).join("");
+
+        elements.displayFooter.textContent =
+          "Utilise les flèches clavier gauche/droite pour naviguer. (Use left/right keyboard arrows to navigate.)";
+      }
+
+      function renderStatus() {
+        elements.statusBanner.textContent = state.statusMessage;
+        elements.statusBanner.classList.toggle("error", Boolean(state.statusError));
+      }
+
+      function renderRoundEditors() {
+        if (!state.roundAssignments.length) {
+          elements.roundEditorList.innerHTML = '<p class="panel-help">Aucun round à éditer pour le moment. (No rounds to edit yet.)</p>';
+          return;
+        }
+
+        elements.roundEditorList.innerHTML = state.roundAssignments.map((round, roundIndex) => {
+          const tablesMarkup = round.tables.map((table, tableIndex) => {
+            const participantRows = table.participants.length
+              ? table.participants.map((participant) => {
+                  return [
+                    '<div class="editor-table-row">',
+                    '  <span>' + escapeHtml(participant) + '</span>',
+                    '  <select data-round-index="' + roundIndex + '" data-from-table="' + tableIndex + '" data-participant="' + escapeAttribute(participant) + '">',
+                    buildTableOptions(state.tableTitles, table.title),
+                    '  </select>',
+                    '</div>'
+                  ].join('');
+                }).join('')
+              : '<p class="editor-table-empty">Aucun participant. (No participant.)</p>';
+
+            return [
+              '<div class="editor-table-card">',
+              '  <h5>' + escapeHtml(table.title) + '</h5>',
+              participantRows,
+              '</div>'
+            ].join('');
+          }).join('');
+
+          const openAttribute = roundIndex === state.currentRoundIndex ? ' open' : '';
+          return [
+            '<details class="round-editor"' + openAttribute + ' data-round-editor="' + roundIndex + '">',
+            '  <summary>',
+            '    <strong>Round ' + round.roundNumber + '</strong>',
+            '    <span>' + round.tables.length + ' tables</span>',
+            '  </summary>',
+            '  <div class="editor-round-body">',
+            tablesMarkup,
+            '  </div>',
+            '</details>'
+          ].join('');
+        }).join('');
+
+        elements.roundEditorList.querySelectorAll('select[data-round-index]').forEach((select) => {
+          select.addEventListener('change', handleMoveParticipant);
+        });
+      }
+
+      function handleMoveParticipant(event) {
+        const select = event.target;
+        const roundIndex = Number.parseInt(select.dataset.roundIndex, 10);
+        const fromTableIndex = Number.parseInt(select.dataset.fromTable, 10);
+        const toTableTitle = select.value;
+        const participant = select.dataset.participant;
+        const round = state.roundAssignments[roundIndex];
+
+        if (!round) {
+          return;
+        }
+
+        const fromTable = round.tables[fromTableIndex];
+        if (!fromTable || fromTable.title === toTableTitle) {
+          return;
+        }
+
+        const toTable = round.tables.find((table) => table.title === toTableTitle);
+        if (!toTable) {
+          return;
+        }
+
+        fromTable.participants = fromTable.participants.filter((name) => name !== participant);
+        toTable.participants.push(participant);
+        toTable.participants.sort((left, right) => left.localeCompare(right));
+        state.lastUpdatedAt = new Date().toISOString();
+        setStatus('Round modifié et sauvegardé localement. (Round updated and saved locally.)', false);
+        persistState();
+        renderAll();
+      }
+
+      function scrollEditorToCurrentRound() {
+        const currentEditor = elements.roundEditorList.querySelector('[data-round-editor="' + state.currentRoundIndex + '"]');
+        currentEditor?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+
+      function hydrateInputsFromState() {
+        elements.participantsInput.value = state.participantNames.join('\n');
+        elements.tablesInput.value = state.tableTitles.join('\n');
+        elements.roundCountInput.value = String(state.plannedRoundCount || DEMO_ROUND_COUNT);
+      }
+
+      function setStatus(message, isError) {
+        state.statusMessage = message;
+        state.statusError = isError;
+      }
+
+      function resetState() {
+        state.participantNames = [];
+        state.tableTitles = [];
+        state.plannedRoundCount = DEMO_ROUND_COUNT;
+        state.currentRoundIndex = 0;
+        state.roundAssignments = [];
+        state.lastUpdatedAt = null;
+        state.statusMessage = 'Les données ont été effacées. Recharge la page pour retrouver la démo. (Data has been cleared. Reload the page to restore the demo.)';
+        state.statusError = false;
+      }
+
+      function buildDemoState(statusMessage) {
+        return {
+          participantNames: DEMO_PARTICIPANTS.slice(),
+          tableTitles: DEMO_TABLE_TITLES.slice(),
+          plannedRoundCount: DEMO_ROUND_COUNT,
+          currentRoundIndex: 0,
+          roundAssignments: generatePlan(DEMO_PARTICIPANTS, DEMO_TABLE_TITLES, DEMO_ROUND_COUNT),
+          lastUpdatedAt: new Date().toISOString(),
+          statusMessage,
+          statusError: false,
+          ui: { panelOpen: false }
+        };
+      }
+
+      function applyStateSnapshot(snapshot) {
+        state.participantNames = snapshot.participantNames.slice();
+        state.tableTitles = snapshot.tableTitles.slice();
+        state.plannedRoundCount = snapshot.plannedRoundCount;
+        state.currentRoundIndex = snapshot.currentRoundIndex;
+        state.roundAssignments = snapshot.roundAssignments.map((round) => ({
+          roundNumber: round.roundNumber,
+          tables: round.tables.map((table) => ({
+            title: table.title,
+            participants: table.participants.slice()
+          }))
+        }));
+        state.lastUpdatedAt = snapshot.lastUpdatedAt;
+        state.statusMessage = snapshot.statusMessage;
+        state.statusError = snapshot.statusError;
+      }
+
+      function roundAssignmentsMatchTables(roundAssignments, tableTitles) {
+        if (!roundAssignments.length) {
+          return true;
+        }
+
+        return roundAssignments.every((round) => {
+          if (round.tables.length !== tableTitles.length) {
+            return false;
+          }
+          return round.tables.every((table, index) => table.title === tableTitles[index]);
+        });
+      }
+
+      function normalizeState() {
+        if (!Array.isArray(state.participantNames)) {
+          state.participantNames = [];
+        }
+        if (!Array.isArray(state.tableTitles)) {
+          state.tableTitles = [];
+        }
+        if (!Array.isArray(state.roundAssignments)) {
+          state.roundAssignments = [];
+        }
+        if (!Number.isInteger(state.plannedRoundCount) || state.plannedRoundCount < 1) {
+          state.plannedRoundCount = DEMO_ROUND_COUNT;
+        }
+        if (!Number.isInteger(state.currentRoundIndex) || state.currentRoundIndex < 0) {
+          state.currentRoundIndex = 0;
+        }
+        if (state.roundAssignments.length === 0) {
+          state.currentRoundIndex = 0;
+        } else if (state.currentRoundIndex >= state.roundAssignments.length) {
+          state.currentRoundIndex = state.roundAssignments.length - 1;
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return buildDemoState('Données de démonstration chargées. (Demo data loaded.)');
+          }
+
+          const parsed = JSON.parse(raw);
+          return {
+            participantNames: Array.isArray(parsed.participantNames) ? parsed.participantNames : [],
+            tableTitles: Array.isArray(parsed.tableTitles) ? parsed.tableTitles : [],
+            plannedRoundCount: Number.isInteger(parsed.plannedRoundCount) ? parsed.plannedRoundCount : DEMO_ROUND_COUNT,
+            currentRoundIndex: Number.isInteger(parsed.currentRoundIndex) ? parsed.currentRoundIndex : 0,
+            roundAssignments: Array.isArray(parsed.roundAssignments) ? parsed.roundAssignments : [],
+            lastUpdatedAt: parsed.lastUpdatedAt || null,
+            statusMessage: 'État restauré depuis le navigateur. (State restored from browser storage.)',
+            statusError: false,
+            ui: { panelOpen: false }
+          };
+        } catch (error) {
+          return buildDemoState('Données de démonstration restaurées après erreur. (Demo data restored after a storage error.)');
+        }
+      }
+
+      function persistState() {
+        const serializableState = {
+          participantNames: state.participantNames,
+          tableTitles: state.tableTitles,
+          plannedRoundCount: state.plannedRoundCount,
+          currentRoundIndex: state.currentRoundIndex,
+          roundAssignments: state.roundAssignments,
+          lastUpdatedAt: state.lastUpdatedAt
+        };
+
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(serializableState));
+      }
+
+      function parseLineList(value) {
+        return value
+          .split('\n')
+          .map((entry) => entry.trim())
+          .filter(Boolean);
+      }
+
+      function findDuplicate(entries) {
+        const seen = new Set();
+        for (const entry of entries) {
+          const normalized = entry.toLocaleLowerCase();
+          if (seen.has(normalized)) {
+            return entry;
+          }
+          seen.add(normalized);
+        }
+        return null;
+      }
+
+      function shuffleArray(entries) {
+        for (let index = entries.length - 1; index > 0; index -= 1) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          [entries[index], entries[swapIndex]] = [entries[swapIndex], entries[index]];
+        }
+        return entries;
+      }
+
+      function buildTableOptions(tableTitles, selectedTitle) {
+        return tableTitles.map((title) => {
+          const selected = title === selectedTitle ? ' selected' : '';
+          return '<option value="' + escapeAttribute(title) + '"' + selected + '>' + escapeHtml(title) + '</option>';
+        }).join('');
+      }
+
+      function formatTimestamp(value) {
+        try {
+          return new Date(value).toLocaleString();
+        } catch (error) {
+          return String(value);
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;');
+      }
+
+      function escapeAttribute(value) {
+        return escapeHtml(value).replaceAll("'", '&#39;');
+      }
+    })();
+  </script>
+</body>
+</html>
