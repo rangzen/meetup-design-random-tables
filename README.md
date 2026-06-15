@@ -1,5 +1,7 @@
 # Meetup Design Random Tables
 
+GitHub Pages: https://rangzen.github.io/meetup-design-random-tables/
+
 Small web tool for meetup organizers to generate and display participant assignments across multiple table rounds.
 
 ## Goal
